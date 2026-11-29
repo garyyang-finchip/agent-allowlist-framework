@@ -736,6 +736,49 @@ contract AAFGuardTest is AAFBase {
         assertEq(a.disposition, Disposition.DEFER);
     }
 
+    function test_bindingId_followsItsFormula() public {
+        BindingConfig memory c = _config(_one(allowList), _none());
+        bytes32 salt = bytes32(uint256(4242));
+        bytes32 scopeId =
+            keccak256(abi.encode(SCOPE_TAG, block.chainid, c.scope.anchor, c.scope.context, c.scope.documentHash));
+        bytes32 expected = keccak256(abi.encode(BINDING_TAG, block.chainid, address(guard), address(venue), scopeId, salt));
+        assertEq(guard.bindingIdOf(address(venue), scopeId, salt), expected);
+        vm.prank(adopter);
+        assertEq(guard.adopt(c, salt, ""), expected);
+    }
+
+    function test_stateDigest_inputs() public {
+        // A pinned list and a list in another registry.
+        bytes32 members = _list(Polarity.ALLOW);
+        bytes32 pin = _state(members);
+        AAFRegistry other = new AAFRegistry();
+        ListConfig memory lc = _listConfig(Polarity.DENY, Mode.ENUMERATED);
+        vm.prank(manager);
+        bytes32 foreign = other.createList(lc, "");
+        BindingConfig memory c = _config(_one(members), _none());
+        c.allow[0].pin = pin;
+        c.deny = new ListRef[](1);
+        c.deny[0] = ListRef(address(other), foreign, bytes32(0));
+        c.denyThreshold = 1;
+        bytes32 id = _adopt(c);
+        (, bytes32 foreignState) = other.stateOf(foreign);
+
+        // A bytes32[] in the order of the binding, the ALLOW lists first.
+        bytes32[] memory states = new bytes32[](2);
+        states[0] = pin;
+        states[1] = foreignState;
+        assertEq(guard.stateDigestOf(id), keccak256(abi.encode(DIGEST_TAG, id, uint64(1), states)));
+
+        // The pinned list moves away from its pin, and the other registry stops answering.
+        _add(members, _account(alice));
+        vm.etch(address(other), hex"fe");
+        states[0] = _state(members); // the current state hash, not the pin
+        states[1] = bytes32(0); // nothing could be read
+        bytes32 expected = keccak256(abi.encode(DIGEST_TAG, id, uint64(1), states));
+        assertEq(guard.stateDigestOf(id), expected);
+        assertEq(_assess(id, _account(alice), alice).stateDigest, expected);
+    }
+
     function test_unreachableRegistry_isUndetermined() public {
         AAFRegistry other = new AAFRegistry();
         ListConfig memory lc = _listConfig(Polarity.DENY, Mode.ENUMERATED);
@@ -831,6 +874,66 @@ contract AAFGuardTest is AAFBase {
         (d,, reason) = _act(id, ACCESS, s, alice);
         assertEq(d, Disposition.REFUSE);
         assertEq(reason, R_DEFAULT);
+    }
+
+    function test_admission_onlyEnforceHonoursIt() public {
+        bytes32 members = _list(Polarity.ALLOW);
+        SubjectRef memory s = _account(alice);
+        _add(members, s);
+        BindingConfig memory c = _config(_one(members), _none());
+        c.actions[0] = ActionRule(ACCESS, Reuse.ADMISSION);
+        bytes32 id = _adopt(c);
+        (Disposition d,,) = _act(id, ACCESS, s, alice);
+        assertEq(d, Disposition.PROCEED);
+        _revoke(members, s);
+
+        // assess reports what the lists conclude now; the admission is read through admissionOf.
+        Assessment memory a = guard.assess(id, s, alice, ACCESS, CONTEXT, new bytes[](0));
+        _expect(a, Outcome.DENY, R_DEFAULT);
+        assertEq(guard.admissionOf(id, CONTEXT, _key(s), ACCESS).outcome, Outcome.ALLOW);
+
+        // enforce honours it: the recorded outcome and disposition, no validity, the digest now.
+        vm.expectEmit(address(guard));
+        emit IAAFGuard.Assessed(
+            id,
+            _key(s),
+            ACCESS,
+            CONTEXT,
+            alice,
+            Outcome.ALLOW,
+            Disposition.PROCEED,
+            R_ADMISSION_HONOURED,
+            1,
+            guard.stateDigestOf(id),
+            0
+        );
+        vm.prank(address(venue));
+        guard.enforce(id, s, alice, ACCESS, CONTEXT, new bytes[](0));
+    }
+
+    function test_admission_isNotHonouredWithoutStanding() public {
+        bytes32 members = _list(Polarity.ALLOW);
+        SubjectRef memory s = _account(alice);
+        _add(members, s);
+        BindingConfig memory c = _config(_one(members), _none());
+        c.actions[0] = ActionRule(ACCESS, Reuse.ADMISSION);
+        bytes32 id = _adopt(c);
+        _act(id, ACCESS, s, alice);
+
+        // No presenter: standing cannot be established. The admission is not honoured, and the
+        // request assessed afresh cannot yield ALLOW although the list still admits the subject.
+        vm.prank(address(venue));
+        (Disposition d, Outcome o, bytes32 reason) = guard.enforce(id, s, address(0), ACCESS, CONTEXT, new bytes[](0));
+        assertEq(o, Outcome.INDETERMINATE);
+        assertEq(reason, R_STANDING_UNVERIFIED);
+        assertEq(d, Disposition.DEFER);
+
+        // Another presenter: refused, whatever was admitted.
+        vm.prank(address(venue));
+        (d, o, reason) = guard.enforce(id, s, mallory, ACCESS, CONTEXT, new bytes[](0));
+        assertEq(o, Outcome.DENY);
+        assertEq(reason, R_PRESENTER_NOT_AUTHORIZED);
+        assertEq(d, Disposition.REFUSE);
     }
 
     function test_admission_isNotGivenByARefusal() public {

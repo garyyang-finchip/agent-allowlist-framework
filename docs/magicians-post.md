@@ -14,7 +14,7 @@ ERC-8507: Agent Allowlist Framework (AAF)
 
 The topic was opened as "Draft ERC: Agent Whitelist Framework (AWF)". The number was assigned on 2026-11-21, and the title follows the title and the short name of the specification.
 
-Body, everything below the line. It is the text of the first post as of revision 0.2.1, with the Sepolia deployment added to the Reference implementation section on 2026-11-23.
+Body, everything below the line. It is the text of the first post as of revision 0.2.2: the Sepolia deployment was added to the Reference implementation section on 2026-11-23, and the dependency line and the test count were updated with revision 0.2.2.
 
 ---
 
@@ -64,7 +64,7 @@ Scores and rankings, identity and assertion systems, proof systems, the terms of
 - ERC-8107 defines endorsements and denials between ENS names and admission by trust path. AAF covers different ground: lists of typed objects of any kind, maintained on stated grounds, taking effect per consumer, activity and action, combined with declared rules over three-valued results, with no propagation unless a derived list says so. A trust registry of that kind can be the source behind an AAF evaluator.
 - ERC-8262 proves set membership and non-membership in zero knowledge. Such proofs fit the three match results and can be attached through an evaluator.
 
-The core of the draft depends on ERC-165 only.
+The core of the draft depends on ERC-165, and on ERC-721 for the built-in rules of standing.
 
 ## Reference implementation
 
@@ -74,7 +74,7 @@ https://github.com/garyyang-finchip/agent-allowlist-framework
 
 - `AAFRegistry` and `AAFGuard`, with no owner, no upgrade path and no privileged account.
 - Two example modules: an evaluator that reads a credential and a delivery history, and a relation source for the account bound to an agent identity.
-- 145 Foundry tests, including three worked cases end to end: bidding for a task under criteria; a group's deny list with notice, objection and extension; a service that combines an allow list, a deny list and a committed deny set.
+- 151 Foundry tests, including three worked cases end to end: bidding for a task under criteria; a group's deny list with notice, objection and extension; a service that combines an allow list, a deny list and a committed deny set.
 - JSON Schemas of the documents, example documents, and vectors produced by a second implementation outside Solidity and replayed against the contracts.
 
 Pull request:

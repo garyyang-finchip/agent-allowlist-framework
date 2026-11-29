@@ -1,6 +1,6 @@
 # Sepolia evidence run of 2026-11-22
 
-The reference implementation of revision 0.2.0 was deployed on Sepolia and the three worked cases of the specification were executed against it, with the driver and the plan in this repository (`scripts/evidence-run.sh sepolia`, `deployments/sepolia/plan.json`). The run ended with the read-back of the final state, which passed every check the driver makes, and wrote [deployments/sepolia/evidence.json](../deployments/sepolia/evidence.json).
+The reference implementation of revision 0.2.0 was deployed on Sepolia and the three worked cases of the specification were executed against it, with the driver and the plan in this repository (`scripts/evidence-run.sh sepolia`, `deployments/sepolia/plan.json`). The run ended with the read-back of the final state, which passed every check the driver makes, and wrote [deployments/sepolia/evidence.json](../deployments/sepolia/evidence.json). Revisions 0.2.1 and 0.2.2 left the bytecode of every contract unchanged, so this deployment is also that of the current revision.
 
 | | |
 | --- | --- |

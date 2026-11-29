@@ -153,6 +153,26 @@ contract AAFDerivedTest is AAFBase {
         _expect(_match(mirror, _account(bob)), Match.MATCH, R_RELATED);
     }
 
+    function test_extension_anywhereInTheSourceChainIsTheLimit() public {
+        relation.relate(_account(alice), _account(bob));
+        relation.relate(_account(bob), _account(carol));
+        _add(source, _account(alice));
+        // A plain reference between two extensions does not open a second hop.
+        bytes32 extended = _derivedList(source, relationCriteria, bytes32(0));
+        bytes32 mirror = _derivedList(extended, bytes32(0), bytes32(0));
+        bytes32 overMirror = _derivedList(mirror, relationCriteria, bytes32(0));
+        _expect(_match(overMirror, _account(carol)), Match.UNDETERMINED, R_RELATION_INCOMPLETE);
+
+        // A chain can come to hold two extensions after it was created, when a list in it adopts
+        // criteria with a relation. The rule is therefore applied when a subject is decided.
+        bytes32 plain = _derivedList(source, bytes32(0), bytes32(0));
+        bytes32 top = _derivedList(plain, relationCriteria, bytes32(0));
+        _expect(_match(top, _account(bob)), Match.MATCH, R_RELATED);
+        vm.prank(manager);
+        registry.setCriteria(plain, relationCriteria);
+        _expect(_match(top, _account(bob)), Match.UNDETERMINED, R_RELATION_INCOMPLETE);
+    }
+
     function test_extension_unknownRelationType_isUndetermined() public {
         bytes32 other = registry.registerCriteria(keccak256("extension"), address(relation), keccak256("other"), 2, "");
         bytes32 extended = _derivedList(source, other, bytes32(0));

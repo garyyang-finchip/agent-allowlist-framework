@@ -10,12 +10,12 @@ The proposal was first discussed as Agent Whitelist Framework (AWF). Revision 0.
 
 | | |
 | --- | --- |
-| Status | Draft, version 0.2.1 |
+| Status | Draft, version 0.2.2 |
 | Specification | [ERCS/erc-8507.md](ERCS/erc-8507.md), ERC-8507 |
 | Pull request | [ethereum/ERCs#2192](https://github.com/ethereum/ERCs/pull/2192) |
 | Discussion | [Ethereum Magicians, topic 30456](https://ethereum-magicians.org/t/erc-8507-agent-allowlist-framework-aaf/30456) |
 | Sepolia | `AAFRegistry` 0xBCD17Ac576A675a29F78176209289B72c1b122C7, `AAFGuard` 0x1e977Eae5dc102bDc72c6E6aE14654257ec787b7; see [docs/sepolia-evidence.md](docs/sepolia-evidence.md) |
-| Requires | ERC-165 |
+| Requires | ERC-165; ERC-721 for the built-in rules of standing |
 | Author | Gary Yang ([@garyyang-finchip](https://github.com/garyyang-finchip)) |
 | License | CC0-1.0 |
 
@@ -74,7 +74,7 @@ Requires [Foundry](https://github.com/foundry-rs/foundry) (tested with 1.7.1), N
 
 ```sh
 bash scripts/setup.sh          # fetches forge-std into lib/
-forge test                     # 145 tests: unit, worked cases, fuzz, vectors
+forge test                     # 151 tests: unit, worked cases, fuzz, vectors
 cd tools && npm install && node aaf.mjs check && cd ..
 python3 scripts/make-filing-package.py --check
 ```
@@ -82,6 +82,8 @@ python3 scripts/make-filing-package.py --check
 `node tools/aaf.mjs check` validates every example document against its schema, recomputes every identifier and confirms that examples and vectors are what the rules produce. The tool is written from the specification and uses none of the Solidity code; the Solidity tests replay its vectors, so identifiers, set proofs and outcome rules are implemented twice.
 
 `python3 scripts/make-filing-package.py --check` verifies that the specification quotes the interfaces exactly, that every value it quotes is in the vectors, that the tables it works out follow from the rules, and that every asset is linked. Without `--check` it also writes `ercs-pr-package/`, the files that go to the ERCs repository; that directory is generated and not kept here.
+
+`python3 assets/erc-8507/vectors/recompute.py` recomputes every value of the vector files from the formulas of the specification, with keccak256, the encoding and the outcome rules written out in the script; it needs nothing but Python 3.
 
 ## The three worked cases
 
@@ -131,7 +133,7 @@ Sepolia, 2026-11-22, revision 0.2.0, blocks 12190415 to 12190525. The three work
 | Stand-ins: identity registry, assertion registry, task ledger | `0xc3aEe339676bbFe4320198E532dCBDE14F120c8C`, `0x78e3B2D86c8560440Db5E25384373B875a6247Be`, `0xCFA832d161Ba58695673AF7A17C24ddafbFDB74f` |
 | Address-anchored identity registry (vendored reference) | `0x7D9dC571C3B9Ab12B58b7Fc1556a3142E5073Ae7` |
 
-Registry and guard have no owner and no upgrade path, so the deployment is final as it stands. The lists, bindings and entries of the run are left in the state the cases ended in.
+Registry and guard have no owner and no upgrade path, so the deployment is final as it stands. Revisions 0.2.1 and 0.2.2 change no contract bytecode: the deployed contracts are those of the current revision. The lists, bindings and entries of the run are left in the state the cases ended in.
 
 ## Documents
 

@@ -519,6 +519,15 @@ contract AAFRegistryTest is AAFBase {
         _expect(_match(list, s), Match.MATCH, R_LISTED);
     }
 
+    function test_listId_followsItsFormula() public {
+        ListConfig memory c = _listConfig(Polarity.DENY, Mode.ENUMERATED);
+        bytes32 expected =
+            keccak256(abi.encode(LIST_TAG, block.chainid, address(registry), manager, c.polarity, c.mode, c.source, c.salt));
+        assertEq(registry.listIdOf(manager, c), expected);
+        vm.prank(manager);
+        assertEq(registry.createList(c, ""), expected);
+    }
+
     function test_state_changesWithEveryActOfTheManager() public {
         bytes32 list = _list(Polarity.ALLOW);
         bytes32 s0 = _state(list);

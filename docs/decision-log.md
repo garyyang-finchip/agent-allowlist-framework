@@ -91,6 +91,20 @@ Taken after the first reviews on the discussion topic.
 
 Not changed: the guard interface for `assess` and `enforce`, the four objects of a list, the outcome rules, the state hash and the state digest.
 
+## Revision 0.2.2
+
+Taken after an editorial review of the pull request (19 comments, one marked blocking).
+
+- **R6. ERC-721 is required.** The built-in rules of standing for registry entries read the three functions of ERC-721, and agent identities are commonly kept as such tokens. Making the rules optional would have left a Guard without them unable to admit any registry entry without a resolver. `requires` lists 165 and 721.
+- **R7. Identifiers and digests are written out.** `listId`, `bindingId`, the inputs of the state digest and the committed tree are given in full, so that a second implementation computes the same values from the text. A script in the assets recomputes every vector from these formulas.
+- **R8. Admissions in the assessment order.** The behaviour was already that of the reference Guard and is now in the text: only `enforce` honours an admission, only with standing, and `assess` reports what the lists conclude now.
+- **R9. Rules of authority are normative.** The window of an entry and the authority over lists and bindings are MUST rules; the reference implementation already refused every violation.
+- **R10. No acknowledgements in the specification.** Contributions are credited in the README and on the discussion topic. This replaces, for this proposal, the practice of naming reviewers at the end of the Rationale.
+- **R11. Extension chains.** A registry does not refuse to create a chain with two extensions, because the criteria of a list in the chain can change later; the limit is applied when a subject is decided, and the text now says so.
+- **R12. Merged proposals by number.** ERC-8414, ERC-8419, ERC-8447, ERC-8468 and ERC-8471 are cited by number as sources of evidence. None of them is a dependency.
+
+Not changed: any contract bytecode, any interface identifier, any example document.
+
 ## Open for the next revision
 
 1. Whether the two-sided form with thresholds is enough, or nested combinations are needed.

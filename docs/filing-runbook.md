@@ -23,9 +23,9 @@ The specification is filed with `ethereum/ERCs` as ERC-8507.
 | `assets/erc-8507/contracts/examples/` | The example consumer | 1 |
 | `assets/erc-8507/schemas/` | JSON Schemas of the documents and the vocabulary of dimensions | 8 |
 | `assets/erc-8507/examples/` | Documents of the worked cases | 19 |
-| `assets/erc-8507/vectors/` | Test vectors | 5 |
+| `assets/erc-8507/vectors/` | Test vectors, and a script that recomputes them | 6 |
 
-Forty-five files. Tests, scripts and tools stay in this repository and are not filed.
+Forty-six files. Tests, scripts and tools stay in this repository and are not filed.
 
 The script refuses to write the package when an interface quoted in the specification differs from its file, when a quoted identifier or hash is in no vector file, when a table worked out in the text differs from the rule, when an asset is not linked or a link does not resolve, when the text has a form the ERCs validator rejects, or when a file is empty or not plain ASCII.
 
@@ -38,7 +38,7 @@ The branch carried `ERCS/erc-9999.md` and `assets/erc-9999/`. The numbered files
 1. In the branch `add-erc-agent-whitelist` of the fork, open the folder `assets/erc-9999`, choose Delete directory and commit to the branch.
 2. Open `ERCS/erc-9999.md`, choose Delete file and commit to the branch.
 3. At the root of the branch choose Add file, Upload files, and drop the two folders `ERCS` and `assets` of the package together. Commit to the branch.
-4. Check `https://github.com/ethereum/ERCs/compare/master...garyyang-finchip:ERCs:add-erc-agent-whitelist`: 45 changed files, all of them `ERCS/erc-8507.md` or under `assets/erc-8507/`, none with 9999 in its path.
+4. Check `https://github.com/ethereum/ERCs/compare/master...garyyang-finchip:ERCs:add-erc-agent-whitelist`: 46 changed files, all of them `ERCS/erc-8507.md` or under `assets/erc-8507/`, none with 9999 in its path.
 5. Change the title of the pull request to `Add ERC: Agent Allowlist Framework` and replace the placeholder path in its description.
 6. Rename the discussion topic to `ERC-8507: Agent Allowlist Framework (AAF)`.
 7. When the checks are green, answer inside each of the editor's two review conversations and resolve it.

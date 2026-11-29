@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.2 (2026-11-29)
+
+Editorial review on the pull request. No contract bytecode changes: the Sepolia deployment of 2026-11-22 is that of this revision too.
+
+- `requires: 165, 721`. The built-in rules of standing read `ownerOf`, `getApproved` and `isApprovedForAll`; the text no longer says the proposal depends on ERC-165 only.
+- The description is a sentence: "Defines scoped allow and deny lists ...".
+- Formulas written out: `listId` (Section 6.3) and `bindingId` (Section 8.1), also as comments of `ListConfig` and `BindingConfig`; the inputs of the state digest (Section 8.8: a `bytes32[]` in binding order, the current state hash of a pinned list, zero for a registry that cannot be reached); the base case of the committed tree and the rule by which bit `l` of the index puts `path[l]` on one side (Section 6.7).
+- Bounds of `validUntil`: every result validity is inclusive, the `validUntil` of an entry is exclusive, and a finding about an entry carries one second less (Section 6.10). The duplicate sentence is gone.
+- The assessment order has an admission step: only `enforce` honours an admission, and only with standing `MATCH` or role `OBJECT`; `assess` does not consult admissions (Section 8.4). `enforce` reverts with `UnknownBinding` or `NotAuthorized` as before, now stated (Section 8.10).
+- Every reason code of the guard is tied to the rule that produces it (Sections 8.4 and 8.6). `CONSUMER_MISMATCH`, which no rule produced, is removed from `AAFTypes.sol` and from the vectors.
+- Encodings of `id` for groups, instances and names (Section 3, rules 6 to 8); names are normalized per RFC 3986 Section 6.2.2.
+- Extension: every extension in the source chain of an extension is the limit, and why the registry checks this when a subject is decided rather than when a list is created (Section 6.9, item 10).
+- Three rules stated with MUST: the window of an entry, writes to a list only by its manager, writes to a binding only by the consumer or its adopter.
+- Merged proposals cited by number in the Rationale: ERC-8414, ERC-8419, ERC-8447, ERC-8468, ERC-8471. Address-anchored identities are still described without a number.
+- Removed from the specification: the acknowledgements paragraph (kept in this README), the uppercase keyword in the Rationale, and wording that depended on time ("until now", "in this version").
+- Abbreviations expanded at first use (URI, JSON, ASCII); one table cell reworded.
+- New asset `assets/erc-8507/vectors/recompute.py`: recomputes all 343 vector values with Python 3 alone.
+- Six new tests (151): identifier formulas, digest inputs, admissions and standing, an extension anywhere in the source chain.
+
 ## 0.2.1 (2026-11-23)
 
 Sepolia evidence.
